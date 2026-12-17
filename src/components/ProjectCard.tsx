@@ -44,7 +44,7 @@ export function ProjectCard({
   project,
   locale,
   labels,
-  caseStudy = false,
+  caseStudy = true,
 }: {
   project: Project;
   locale: Locale;
@@ -73,7 +73,11 @@ export function ProjectCard({
           {labels.running ?? "Running"}
         </span>
       )}
-      <h3 data-ac="text">{pick(locale, project.title)}</h3>
+      <h3 data-ac="text">
+        <Link className="card-link" href={`/projects/${project.slug}`}>
+          {pick(locale, project.title)}
+        </Link>
+      </h3>
       {/* Task content update: deployment status label from the admin `category`
           field — distinguishes operational (local network), published and
           not-yet-published projects honestly. Bengali labels reviewed by the
