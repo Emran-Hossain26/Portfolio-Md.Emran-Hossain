@@ -26,6 +26,10 @@
       "services": {
         "title": "Services & packages",
         "description": "IT infrastructure, operations and digital solutions for businesses in Dhaka — planned and led with an AI-assisted development workflow."
+      },
+      "support": {
+        "title": "Support Open Source Work | Md Emran Hossain",
+        "description": "Support Md Emran Hossain's open-source IT tools such as DigiPrint with a donation via bKash or Bangla QR bank transfer."
       }
     }
   },
@@ -228,5 +232,44 @@
     "reset": "Reset to defaults",
     "sessionNote": "Just for you — reload returns the site to its defaults.",
     "close": "Close"
+  },
+  "support": {
+    "crumb": "Support",
+    "heading": "Support Open Source Work",
+    "thanks": "Thank you for considering a contribution. Your support helps me maintain and improve free IT tools like DigiPrint, and keep them open for small offices and communities.",
+    "cta": "Support / Donate",
+    "choose": "Choose a payment method. Open the QR code only when you are ready to pay.",
+    "showQr": "Show QR code",
+    "hideQr": "Hide QR code",
+    "zoom": "Zoom QR code",
+    "download": "Download QR",
+    "close": "Close",
+    "scanHint": "Scan with the bKash app or any bank / MFS app.",
+    "copied": "Copied!",
+    "bkash": {
+      "title": "bKash",
+      "number": "bKash number",
+      "type": "Account type",
+      "copy": "Copy number",
+      "qrAlt": "bKash Bangla QR code for 01924437817"
+    },
+    "bank": {
+      "title": "Bank / Bangla QR",
+      "bankName": "Bank",
+      "accountName": "Account name",
+      "accountNumber": "Account number",
+      "branch": "Branch",
+      "routing": "Routing number",
+      "copy": "Copy account number",
+      "qrAlt": "Bangla QR code for Eastern Bank PLC account of Md Emran Hossain"
+    },
+    "intl": {
+      "title": "International",
+      "text": "Prefer to give from abroad?"
+    },
+    "repoLink": "View the DigiPrint project on GitHub →",
+    "contactNote": "Need remote setup or an annual maintenance contract (AMC) for DigiPrint?",
+    "contactLink": "Get in touch",
+    "footerLink": "Support open source"
   }
 }

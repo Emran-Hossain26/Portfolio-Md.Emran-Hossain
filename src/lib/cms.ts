@@ -5,6 +5,7 @@ import type { Project, ProjectSlide } from "@/data/projects";
 import type { Post } from "@/data/posts";
 import type { Localized } from "@/data/types";
 import type { Locale } from "@/data/types";
+import { supportDefaults, type SupportSettings } from "@/data/support";
 
 /**
  * Public content layer. Reads from Supabase when configured; falls back to
@@ -1231,4 +1232,42 @@ export async function getBookingSlots(): Promise<BookingSlot[]> {
   } catch {
     return [];
   }
+}
+
+/** /support page settings: site_settings.support_page merged over the defaults. */
+export async function getSupportSettings(): Promise<SupportSettings> {
+  "use cache"; cacheTag("content");
+  const d = supportDefaults;
+  if (!configured()) return d;
+  try {
+    const { data } = await db().from("site_settings").select("value").eq("key", "support_page").maybeSingle();
+    const v = (data?.value ?? null) as Partial<SupportSettings> | null;
+    if (!v) return d;
+    const str = (x: unknown, f: string) => (typeof x === "string" ? x : f);
+    return {
+      enabled: typeof v.enabled === "boolean" ? v.enabled : d.enabled,
+      showFooterLink: typeof v.showFooterLink === "boolean" ? v.showFooterLink : d.showFooterLink,
+      repoUrl: str(v.repoUrl, d.repoUrl),
+      bkash: {
+        number: str(v.bkash?.number, d.bkash.number),
+        type: { en: str(v.bkash?.type?.en, d.bkash.type.en), bn: str(v.bkash?.type?.bn, d.bkash.type.bn) },
+        qrImage: str(v.bkash?.qrImage, d.bkash.qrImage) || d.bkash.qrImage,
+        qrWidth: d.bkash.qrWidth,
+        qrHeight: d.bkash.qrHeight,
+      },
+      bank: {
+        bankName: str(v.bank?.bankName, d.bank.bankName),
+        accountName: str(v.bank?.accountName, d.bank.accountName),
+        accountNumberMasked: str(v.bank?.accountNumberMasked, d.bank.accountNumberMasked),
+        accountNumberFull: str(v.bank?.accountNumberFull, d.bank.accountNumberFull),
+        branch: str(v.bank?.branch, d.bank.branch),
+        routing: str(v.bank?.routing, d.bank.routing),
+        qrImage: str(v.bank?.qrImage, d.bank.qrImage) || d.bank.qrImage,
+        qrWidth: d.bank.qrWidth,
+        qrHeight: d.bank.qrHeight,
+      },
+      githubSponsorsUrl: str(v.githubSponsorsUrl, d.githubSponsorsUrl),
+      buyMeACoffeeUrl: str(v.buyMeACoffeeUrl, d.buyMeACoffeeUrl),
+    };
+  } catch { return d; }
 }

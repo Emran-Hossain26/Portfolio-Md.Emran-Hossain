@@ -57,6 +57,7 @@ const NAV: [string, [string, string, string][]][] = [
   ["Settings", [
     ["/admin/contact-info", "Contact info", "☎"],
     ["/admin/social", "Social links", "⌁"],
+    ["/admin/support", "Support / Donate", "♡"],
     ["/admin/cv", "CV upload", "⛁"],
     ["/admin/media", "Media library", "▣"],
     ["/admin/extras", "Extras", "✦"],

@@ -679,6 +679,75 @@ export async function saveContactInfoAction(formData: FormData) {
   redirect("/admin/contact-info?saved=1");
 }
 
+/** /support page settings (donation methods, QR images). Stored in site_settings.support_page. */
+export async function saveSupportAction(formData: FormData) {
+  if (!adminConfigured()) redirect(CONFIGURED_ERROR);
+  const user = await requireAdmin();
+  const db = createServiceClient();
+  const text = (k: string, max = 200) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const url = (k: string) => {
+    const v = text(k, 500);
+    if (!v) return "";
+    try {
+      const u = new URL(v);
+      return u.protocol === "https:" ? u.toString() : "";
+    } catch {
+      return "";
+    }
+  };
+
+  const { data: existing } = await db.from("site_settings").select("value").eq("key", "support_page").maybeSingle();
+  const prev = (existing?.value ?? {}) as { bkash?: { qrImage?: string }; bank?: { qrImage?: string } };
+
+  // Optional QR uploads (png/jpg/webp, max 4 MB). Empty file input keeps the current image;
+  // "reset" falls back to the built-in default image.
+  const QR_EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+  async function qr(field: "bkash" | "bank"): Promise<string> {
+    const current = String(prev[field]?.qrImage ?? "");
+    if (formData.get(`${field}_qr_reset`) === "on") return "";
+    const file = formData.get(`${field}_qr`);
+    if (!(file instanceof File) || file.size === 0) return current;
+    const ext = QR_EXT[file.type];
+    if (!ext) redirect("/admin/support?error=type");
+    if (file.size > 4 * 1024 * 1024) redirect("/admin/support?error=size");
+    const path = `support/${field}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await db.storage.from("media").upload(path, file, { upsert: false, contentType: file.type });
+    if (error) redirect("/admin/support?error=upload");
+    return db.storage.from("media").getPublicUrl(path).data.publicUrl;
+  }
+
+  const value = {
+    enabled: formData.get("enabled") === "on",
+    showFooterLink: formData.get("showFooterLink") === "on",
+    repoUrl: url("repoUrl"),
+    bkash: {
+      number: text("bkash_number", 30),
+      type: { en: text("bkash_type_en", 40), bn: text("bkash_type_bn", 40) },
+      qrImage: await qr("bkash"),
+    },
+    bank: {
+      bankName: text("bank_bankName", 80),
+      accountName: text("bank_accountName", 80),
+      accountNumberMasked: text("bank_accountNumberMasked", 40),
+      accountNumberFull: text("bank_accountNumberFull", 40),
+      branch: text("bank_branch", 80),
+      routing: text("bank_routing", 20),
+      qrImage: await qr("bank"),
+    },
+    githubSponsorsUrl: url("githubSponsorsUrl"),
+    buyMeACoffeeUrl: url("buyMeACoffeeUrl"),
+  };
+
+  await db.from("site_settings").upsert({ key: "support_page", value }, { onConflict: "key" });
+  // Audit log: never store the full account number.
+  await logAdminAction(user, "update", "site_settings", "support_page", null, {
+    ...value,
+    bank: { ...value.bank, accountNumberFull: value.bank.accountNumberFull ? "[set]" : "" },
+  });
+  refresh();
+  redirect("/admin/support?saved=1");
+}
+
 export async function uploadMediaAction(formData: FormData) {
   if (!adminConfigured()) redirect(CONFIGURED_ERROR);
   const user = await requireAdmin();

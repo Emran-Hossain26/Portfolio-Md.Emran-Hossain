@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/data/site";
-import { getProjects, getBlogPosts } from "@/lib/cms";
+import { getProjects, getBlogPosts, getSupportSettings } from "@/lib/cms";
 
 /**
  * Dynamic sitemap: every public route in both locales, plus each project and
@@ -8,7 +8,7 @@ import { getProjects, getBlogPosts } from "@/lib/cms";
  * noindex posts, thin archives, /login, /admin, /api.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, posts] = await Promise.all([getProjects(), getBlogPosts()]);
+  const [projects, posts, supportCfg] = await Promise.all([getProjects(), getBlogPosts(), getSupportSettings()]);
   const base = siteUrl.replace(/\/$/, "");
   const now = new Date();
 
@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/about", priority: 0.7, freq: "monthly" as const },
     { path: "/testimonials", priority: 0.6, freq: "monthly" as const },
     { path: "/contact", priority: 0.7, freq: "monthly" as const },
+    ...(supportCfg.enabled ? [{ path: "/support", priority: 0.5, freq: "monthly" as const }] : []),
   ];
 
   const entry = (
