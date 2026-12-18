@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -18,8 +17,6 @@ import { Certifications, Faq, Stats } from "@/components/home/Extras";
 import { NowSection } from "@/components/home/NowSection";
 import { Experience } from "@/components/home/Experience";
 
-// Stage 6 item 5: nonce-CSP layout is dynamic — this page renders per request.
-export const instant = false;
 
 export async function generateMetadata({
   params,
@@ -70,8 +67,6 @@ export default async function HomePage({
     ? locale
     : routing.defaultLocale;
   setRequestLocale(resolved);
-  // Stage 6 item 5: nonce-CSP layout is dynamic — pages render on demand.
-  await connection();
 
   const [contact, sections, skills, nowItems] = await Promise.all([
     getContactInfo(),

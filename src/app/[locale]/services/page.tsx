@@ -1,5 +1,4 @@
 import { hasLocale } from "next-intl";
-import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 
@@ -13,8 +12,6 @@ import { getServices } from "@/lib/cms";
 import { pick, type Locale } from "@/data/types";
 import { QuoteForm } from "@/components/QuoteForm";
 
-// Stage 6 item 5: nonce-CSP layout is dynamic — this page renders per request.
-export const instant = false;
 
 /**
  * Stage 6 #8 — Services & packages with a request-a-quote form. The page
@@ -32,8 +29,6 @@ export default async function ServicesPage({
     ? locale
     : routing.defaultLocale) as Locale;
   setRequestLocale(resolved);
-  // Stage 6 item 5: nonce-CSP layout is dynamic — pages render on demand.
-  await connection();
 
   const t = await getTranslations({ locale: resolved, namespace: "meta.pages.services" });
   const rows = await getServices();

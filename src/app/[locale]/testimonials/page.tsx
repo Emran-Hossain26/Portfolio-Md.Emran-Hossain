@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -7,8 +6,6 @@ import { getTestimonials } from "@/lib/cms";
 import { TestimonialSubmitForm } from "@/components/TestimonialSubmitForm";
 import { pick, type Locale } from "@/data/types";
 
-// Stage 6 item 5: nonce-CSP layout is dynamic — this page renders per request.
-export const instant = false;
 
 export default async function TestimonialsPage({
   params,
@@ -20,8 +17,6 @@ export default async function TestimonialsPage({
     ? locale
     : routing.defaultLocale) as Locale;
   setRequestLocale(resolved);
-  // Stage 6 item 5: nonce-CSP layout is dynamic — pages render on demand.
-  await connection();
 
   const t = await getTranslations("pages.testimonials");
   const testimonials = await getTestimonials();

@@ -6,9 +6,8 @@ import { createServerClient } from "@supabase/ssr";
 // Next.js 16 proxy convention (formerly middleware.ts). Three jobs:
 //  1. Stage 6 item 1 — proxy-level admin gate: a REAL 307 before any render,
 //     so PPR shells of /admin pages are never served unauthenticated.
-//  2. Stage 6 item 5 — per-request nonce + Content-Security-Policy on every
-//     route; the [locale] layout reads x-nonce and stamps the inline
-//     theme/effects scripts; Next propagates the nonce to its own scripts.
+//  2. Content-Security-Policy (static, no nonce) on every route so public
+//     pages can be prerendered and served from the CDN cache.
 //  3. Locale negotiation for public pages + DB-driven redirects.
 
 const intlMiddleware = createMiddleware(routing);
@@ -33,14 +32,17 @@ async function loadRedirects(): Promise<{ from_url: string; to_url: string; perm
   }
 }
 
-function cspFor(nonce: string): string {
-  // React/Turbopack require eval() in DEVELOPMENT only (debugging + HMR);
-  // production keeps the strict list. HMR also needs the dev WebSocket.
+function cspFor(): string {
+  // STATIC policy (no per-request nonce): a nonce forces every page to render
+  // per request, which cost ~1s per visit. Pages are now prerendered and served
+  // from the CDN, so inline scripts are allowed via 'unsafe-inline'. Everything
+  // else stays locked down: no external script hosts except Cloudflare
+  // Turnstile, no plugins/objects, no framing, same-origin base + forms.
+  // React/Turbopack require eval() in DEVELOPMENT only.
   const isDev = process.env.NODE_ENV !== "production";
   const scriptSrc = [
     "'self'",
-    `'nonce-${nonce}'`,
-    "'strict-dynamic'",
+    "'unsafe-inline'",
     "https://challenges.cloudflare.com",
     ...(isDev ? ["'unsafe-eval'"] : []),
   ].join(" ");
@@ -61,6 +63,7 @@ function cspFor(nonce: string): string {
     "frame-src https://challenges.cloudflare.com https://www.youtube.com https://player.vimeo.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
+    "form-action 'self'",
     "object-src 'none'",
     "upgrade-insecure-requests",
   ].join("; ");
@@ -69,12 +72,9 @@ function cspFor(nonce: string): string {
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Per-request nonce; forwarded to the app via x-nonce and pinned in CSP.
-  const nonce = btoa(crypto.randomUUID().replaceAll("-", "")).replace(/=+$/, "");
-
+  // No custom request headers are forwarded to the app: reading them in the
+  // layout would make every page dynamic again.
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("x-pathname", pathname);
 
   const isSkipped =
     pathname.startsWith("/api") ||
@@ -132,7 +132,7 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
-  response.headers.set("Content-Security-Policy", cspFor(nonce));
+  response.headers.set("Content-Security-Policy", cspFor());
   response.headers.set("X-Content-Type-Options", "nosniff");
   return response;
 }

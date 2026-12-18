@@ -5,12 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hind_Siliguri, Sora } from "next/font/google";
 import { routing } from "@/i18n/routing";
-import { headers } from "next/headers";
 
-// Stage 6 item 5: the nonce-CSP layout reads request headers, so the whole
-// locale subtree renders per request (blocking route). Data stays cached
-// through the "use cache" layer — only the HTML shell re-renders.
-export const instant = false;
 import { site, siteUrl } from "@/data/site";
 import { getThemeOverrides, getSeoSettings, getThemePresets, getThemeVisitorSwitch, getEffectsSettings, getMaintenanceMode, getModuleSettings, getBlogPosts, getProjects } from "@/lib/cms";
 import { EFFECTS } from "@/lib/fx/effects";
@@ -160,12 +155,6 @@ export default async function LocaleLayout({
   const resolved = locale;
   setRequestLocale(resolved);
 
-  // Stage 6 item 5 — per-request nonce from the proxy; stamps the inline
-  // theme/effects scripts so they pass the nonce-based CSP.
-  const nonce = (await headers()).get("x-nonce") ?? "";
-  // Portfolio route only (Stage 6/7 spec): the intro + its controls live here.
-  const px = (await headers()).get("x-pathname") ?? "";
-  const isHome = px === "/" || px === "/bn" || px === "/en";
 
   const themeStyle = buildThemeStyle(await getThemeOverrides());
   const seoSettings = await getSeoSettings();
@@ -270,7 +259,7 @@ if(!document.documentElement.getAttribute('data-ac-alive')&&Date.now()-acStart>1
     >
       <head>
         {/* LCP font preload: the hero H1 paints with Sora; next/font does not
-            emit font preloads on fully-dynamic (nonce-CSP) pages, so preload
+            emit font preloads here, so preload
             the variable file directly. Hash is stable per font build — if the
             font config changes, re-check this URL against .next/static/media. */}
         <link
@@ -280,12 +269,11 @@ if(!document.documentElement.getAttribute('data-ac-alive')&&Date.now()-acStart>1
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: noFlashScript }} />
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: effectsScript }} />
+        <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
+        <script dangerouslySetInnerHTML={{ __html: effectsScript }} />
         {/* Agent Cursors boot: portfolio route only (Stage 6/7 spec). */}
-        {isHome ? (
-          <script nonce={nonce} dangerouslySetInnerHTML={{ __html: agentCursorsScript }} />
-        ) : null}
+        {/* Inert off the home page (it only acts while html.ac-run is set). */}
+        <script dangerouslySetInnerHTML={{ __html: agentCursorsScript }} />
         {themeStyle ? (
           <style dangerouslySetInnerHTML={{ __html: themeStyle }} />
         ) : null}
@@ -318,7 +306,9 @@ if(!document.documentElement.getAttribute('data-ac-alive')&&Date.now()-acStart>1
           {children}
           <Footer />
           <Analytics id={seoSettings.analytics_id} />
-          <VisitorTracker />
+          <Suspense fallback={null}>
+            <VisitorTracker />
+          </Suspense>
           <PreviewDock
             allowed={{
               animation: fxSettings.master && (fxSettings.tilt || fxSettings.parallax || fxSettings.scramble || fxSettings.counters),
@@ -341,10 +331,12 @@ if(!document.documentElement.getAttribute('data-ac-alive')&&Date.now()-acStart>1
           />
           {modules.speedInsights ? <SpeedInsights /> : null}
           {modules.palette ? (
-            <CommandPalette
-              items={paletteItems}
-              themes={presets.filter((th) => th.enabled).map((th) => ({ key: th.key, label: th.name }))}
-            />
+            <Suspense fallback={null}>
+              <CommandPalette
+                items={paletteItems}
+                themes={presets.filter((th) => th.enabled).map((th) => ({ key: th.key, label: th.name }))}
+              />
+            </Suspense>
           ) : null}
           {/* Agent Cursors intro + its Effects button mount on the portfolio
               page (src/app/[locale]/page.tsx) only — spec scope. */}

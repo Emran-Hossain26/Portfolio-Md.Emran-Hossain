@@ -1,5 +1,4 @@
 import { hasLocale } from "next-intl";
-import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { resolvePageMetadata } from "@/lib/seo";
@@ -10,8 +9,6 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/data/types";
 
-// Nonce-CSP layout is dynamic — this page renders per request.
-export const instant = false;
 
 export default async function SupportPage({
   params,
@@ -23,7 +20,6 @@ export default async function SupportPage({
     ? locale
     : routing.defaultLocale) as Locale;
   setRequestLocale(resolved);
-  await connection();
 
   const cfg = await getSupportSettings();
   if (!cfg.enabled) notFound();

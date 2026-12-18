@@ -1,25 +1,27 @@
 import { hasLocale } from "next-intl";
-import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 
 // Root locale param only (Stage 6: nonce CSP makes the layout dynamic;
 // slugs render on demand).
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
+// Prerender every current project in both languages (static HTML from the
+// CDN). A project added later renders on its first request, then is cached.
+export async function generateStaticParams() {
+  const projects = await getProjects();
+  return routing.locales.flatMap((locale) =>
+    projects.map((p) => ({ locale, slug: p.slug })),
+  );
 }
 import { pageMetadata, breadcrumbLd } from "@/lib/seo";
 import { siteUrl } from "@/data/site";
-import { getProject } from "@/lib/cms";
+import { getProject, getProjects } from "@/lib/cms";
 import { Breadcrumbs, PageHeading } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { pick, type Locale } from "@/data/types";
 import { ProjectMedia, type MediaLabels } from "@/components/ProjectMedia";
 import { text } from "@/components/ProjectCard";
 
-// Stage 6 item 5: nonce-CSP layout is dynamic — this page renders per request.
-export const instant = false;
 
 
 export default async function ProjectPage({
@@ -32,8 +34,6 @@ export default async function ProjectPage({
     ? locale
     : routing.defaultLocale) as Locale;
   setRequestLocale(resolved);
-  // Stage 6 item 5: nonce-CSP layout is dynamic — pages render on demand.
-  await connection();
 
   const project = await getProject(slug);
   if (!project) notFound();

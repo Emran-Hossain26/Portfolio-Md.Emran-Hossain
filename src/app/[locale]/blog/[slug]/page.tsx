@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -7,6 +6,9 @@ import { routing } from "@/i18n/routing";
 
 // Root locale param only (Stage 6: nonce CSP makes the layout dynamic;
 // slugs render on demand).
+// Live likes/comments are read per request, so post pages stay dynamic.
+export const instant = false;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -23,8 +25,6 @@ import { ViewCounter } from "@/components/ViewCounter";
 import { pick, type Locale } from "@/data/types";
 import Link from "next/link";
 
-// Stage 6 item 5: nonce-CSP layout is dynamic — this page renders per request.
-export const instant = false;
 
 // CMS-backed post slugs at build time (published posts only). Bangla gets
 // its bn_slug variant when the admin has set one.
@@ -39,8 +39,6 @@ export default async function PostPage({
     ? locale
     : routing.defaultLocale) as Locale;
   setRequestLocale(resolved);
-  // Stage 6 item 5: nonce-CSP layout is dynamic — pages render on demand.
-  await connection();
 
   const post = await getBlogPost(slug, resolved);
   if (!post) notFound();
