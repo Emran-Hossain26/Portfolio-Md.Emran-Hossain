@@ -53,3 +53,9 @@ public pages update immediately.
 Next milestones: blog polish → testimonials contact form (public submissions + moderation) → contact form delivery → SEO layer (sitemap, robots, feeds) → performance pass → deploy.
 
 Design reference: `../index.html` (approved mockup — do not restyle).
+
+## License
+
+The original application source code is available under the MIT License; see
+[LICENSE](LICENSE). Personal content, photos, CV files, logos, and third-party
+materials are excluded from that grant.
