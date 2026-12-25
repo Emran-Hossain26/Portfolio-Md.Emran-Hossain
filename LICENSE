@@ -1,21 +1,30 @@
-MIT License
+Proprietary License (All Rights Reserved)
 
 Copyright (c) 2026 Md Emran Hossain
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+All rights are expressly reserved by the copyright holder. No license or
+permission is hereby granted to any person or entity to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the original
+source code, design, layout, content, personal data, CV, photographs, logos,
+or other portfolio materials contained in this repository, in whole or in
+part, without prior separate written permission from the copyright holder.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+THIRD-PARTY COMPONENTS
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Third-party libraries, frameworks, fonts, icons, and assets included in or
+referenced by this repository remain the property of their respective owners
+and are subject to their respective licenses.
+
+DISCLAIMER OF WARRANTY
+
+THIS REPOSITORY AND ITS CONTENTS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN
+NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
+ARISING FROM, OUT OF, OR IN CONNECTION WITH THE REPOSITORY OR ITS CONTENTS.
+
+LICENSE INQUIRIES
+
+For licensing or permission inquiries:
+https://emranhossain-it.vercel.app
